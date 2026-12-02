@@ -10,12 +10,8 @@
 
 // Uncomment the author block below and fill in your name:
 
-// std::string AUTHOR_NAME       = "Your Name";
-// std::string AUTHOR_AUTHORSHIP = "I acknowledge that I have worked on this "
-// "assignment independently, except where explicitly noted and referenced. "
-// "Any collaboration or use of external resources has been properly cited. "
-// "I am fully aware of the consequences of academic dishonesty and agree "
-// "to abide by the university's academic integrity policy.";
+std::string AUTHOR_NAME       = "Kade Heggem";
+std::string AUTHOR_AUTHORSHIP = "I acknowledge that I have worked on this assignment independently, except where explicitly noted and referenced. Any collaboration or use of external resources has been properly cited. I am fully aware of the consequences of academic dishonesty and agree to abide by the university's academic integrity policy.";
 
 // ===== BEGIN PART 1 (do not remove this marker) =====
 // ============================================================
@@ -27,15 +23,31 @@
 /// Throws std::invalid_argument if indent is negative.
 std::string BinaryTree::formatSideways(int indent) const
 {
-    // TODO: implement
-    return "";
+    if (indent < 0)
+    {
+        throw std::invalid_argument("indent can't be negative");
+    }
+
+    std::string result;
+    sidewaysFrom(rootPtr, 0, indent, result);
+
+    return result;
 }
 
 /// Recursive helper: right subtree first, then the node, then the left subtree.
 /// A node at depth 'depth' is printed as  (depth * indent spaces) + "--> " + value + "\n".
 void BinaryTree::sidewaysFrom(const TreeNode *node, int depth, int indent, std::string &out)
 {
-    // TODO: implement
+    if (node == nullptr)
+    {
+        return;
+    }
+
+    sidewaysFrom(node->rightPtr, depth + 1, indent, out);
+
+    out += std::format("{}--> {}\n", std::string(depth * indent, ' '), node->value);
+
+    sidewaysFrom(node->leftPtr, depth + 1, indent, out);
 }
 
 /// One line per level, values separated by ONE space. Use std::queue<const TreeNode *>.
@@ -45,8 +57,43 @@ void BinaryTree::sidewaysFrom(const TreeNode *node, int depth, int indent, std::
 ///            push its left and right child (when they exist); then append the line and '\n'.
 std::string BinaryTree::formatLevelOrder() const
 {
-    // TODO: implement
-    return "";
+    if (rootPtr == nullptr)
+    {
+        return "";
+    }
+    
+    std::string result;
+    std::queue<const TreeNode *> q;
+
+    q.push(rootPtr);
+
+    while (!q.empty())
+    {
+        int levelSize = q.size();
+
+        for (int i = 0; i < levelSize; i++)
+        {
+            const TreeNode *current = q.front();
+            q.pop();
+
+            result += std::to_string(current->value);
+
+            if (current->leftPtr != nullptr)
+            {
+                q.push(current->leftPtr);
+            }
+
+            if (current->rightPtr != nullptr)
+            {
+                q.push(current->rightPtr);
+            }
+
+            result += '\n';
+        }
+
+    }
+
+    return result;
 }
 
 /// Preorder in ONE line, values separated by ONE space. Use std::stack<const TreeNode *>.
@@ -54,8 +101,37 @@ std::string BinaryTree::formatLevelOrder() const
 /// value, push the RIGHT child, then push the LEFT child (LIFO: the left one comes out first).
 std::string BinaryTree::formatDfs() const
 {
-    // TODO: implement
-    return "";
+    if (rootPtr == nullptr)
+    {
+        return "";
+    }
+    
+    std::string result;
+    std::stack<const TreeNode *> p;
+
+    p.push(rootPtr);
+
+    while (!p.empty())
+    {
+        const TreeNode *current = p.top();
+        p.pop();
+
+        result += std::to_string(current->value);
+
+        if (current->rightPtr != nullptr)
+        {
+            p.push(current->rightPtr);
+        }
+
+        if (current->leftPtr != nullptr)
+        {
+            p.push(current->leftPtr);
+        }
+
+        result += ' ';
+    }
+
+    return result;
 }
 // ===== END PART 1 (do not remove this marker) =====
 
